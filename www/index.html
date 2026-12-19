@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kwitansi JSN</title>
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #b45309;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 44px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0f766e 0%, #134e4a 100%);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .header-badge {
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 15;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .container {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .terbilang-box {
+      background: #f0fdfa;
+      border: 1px dashed #5eead4;
+      color: #115e59;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-style: italic;
+      min-height: 38px;
+      margin-top: 6px;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-single {
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; padding: 6px 10px; font-size: 12px; width: auto; }
+    .btn-pdf-sm { background: var(--primary); color: #fff; padding: 6px 10px; font-size: 12px; width: auto; }
+
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+    .status-lunas {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .status-dp {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .status-belum {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Desain Kwitansi Elegan */
+
+
+    .receipt-shell {
+      background: radial-gradient(circle at top right, #ccfbf1 0%, #f1f5f9 55%, #e2e8f0 100%);
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .receipt {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid rgba(15, 118, 110, 0.25);
+      border-radius: 16px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    .receipt::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0f766e 0%, #14b8a6 55%, #d97706 100%);
+      pointer-events: none;
+    }
+
+    .receipt::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.12) 0%, transparent 72%);
+      top: -42px;
+      right: -36px;
+      pointer-events: none;
+    }
+
+    .corner-accent {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: rgba(15, 118, 110, 0.45);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner-tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+    .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
+    .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
+    .corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+
+    .receipt-watermark {
+      display: none;
+    }
+
+    .receipt-header {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 13px;
+      margin-bottom: 14px;
+      border-bottom: 1.5px dashed rgba(15, 118, 110, 0.35);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .receipt-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f766e;
+      letter-spacing: 1.5px;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .receipt-brand {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .receipt-meta {
+      text-align: right;
+    }
+
+    .receipt-no {
+      font-size: 12px;
+      font-weight: 800;
+      color: #115e59;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .receipt-body {
+      position: relative;
+      background: linear-gradient(135deg, #f0fdfa 0%, #f8fafc 55%, #ffffff 100%);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      border-left: 4px solid #0f766e;
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .receipt-row {
+      display: grid;
+      grid-template-columns: 122px 10px 1fr;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .receipt-row:last-child { margin-bottom: 0; }
+    .receipt-row .lbl { color: #475569; font-weight: 600; }
+
+    .receipt-summary {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-amount-wrap {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      min-width: 190px;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .receipt-amount-cap {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    .receipt-amount {
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+
+    .receipt-sign {
+      text-align: center;
+      font-size: 12.5px;
+      min-width: 155px;
+      margin-left: auto;
+    }
+
+    .receipt-sign .date-line { color: #475569; font-weight: 600; }
+    .receipt-sign .space { height: 42px; }
+    .receipt-sign .sign-name {
+      font-weight: 800;
+      color: #0f172a;
+      border-top: 1.5px solid #0f766e;
+      padding-top: 4px;
+    }
+
+    .receipt-foot-note {
+      position: relative;
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 10.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* History */
+    .history-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .history-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
+    .history-no { font-size: 12px; font-weight: 800; color: var(--primary); }
+    .history-date { font-size: 12px; color: var(--muted); }
+    .history-name { font-size: 15px; font-weight: 700; margin: 2px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .history-hp { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .history-desc { font-size: 13px; color: #475569; margin-bottom: 6px; }
+    .history-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+    .history-nom { font-size: 15px; font-weight: 800; color: var(--text); }
+
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .theme-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .theme-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .theme-pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-pill.active {
+      border-color: var(--primary);
+      background: #f0fdfa;
+      color: var(--primary-dark);
+    }
+
+    .toggle-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Preset Tema */
+    body[data-theme="slate"] {
+      --primary: #334155;
+      --primary-dark: #0f172a;
+      --accent: #d97706;
+    }
+    body[data-theme="emerald"] {
+      --primary: #059669;
+      --primary-dark: #065f46;
+      --accent: #ca8a04;
+    }
+
+    /* Stempel digital besar & miring di tengah kartu */
+    .receipt-stamp {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      border: 3.5px solid currentColor;
+      border-radius: 14px;
+      padding: 6px 24px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      opacity: 0.16;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .stamp-lunas { color: #15803d; }
+    .stamp-dp { color: #b45309; }
+    .stamp-belum { color: #b91c1c; }
+
+    /* Aksen sobekan / perforasi bawah */
+    .receipt-perforation {
+      position: relative;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .receipt-perforation::before,
+    .receipt-perforation::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      border: 1px solid rgba(15, 118, 110, 0.2);
+    }
+    .receipt-perforation::before { left: -27px; }
+    .receipt-perforation::after { right: -27px; }
+
+    .verify-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 10.5px;
+      color: #334155;
+    }
+    .verify-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 1.5px;
+      height: 16px;
+    }
+    .verify-bars i {
+      display: block;
+      width: 2px;
+      background: #0f766e;
+      border-radius: 1px;
+    }
+
+    .dp-box {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      font-size: 12px;
+      color: #92400e;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .hidden { display: none !important; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .debug-log {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+    .debug-log.show { display: block; }
+    .debug-log-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-family: inherit;
+      font-size: 11px;
+      color: #5eead4;
+      font-weight: 700;
+    }
+    .debug-copy-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .app-header,
+      .tabs,
+      #formSection,
+      #historyTab,
+      .btn-single,
+      .toast,
+      .card > .section-label {
+        display: none !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+      }
+      .receipt-shell {
+        background: #ffffff !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .receipt {
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .receipt::after,
+      .receipt-amount-wrap,
+      .brand-badge,
+      .status-badge,
+      .receipt-body {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+  </style>
+  <script src="html2canvas.min.js"></script>
+  <script>if (!window.html2canvas) { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; document.head.appendChild(s); }</script>
+  <script src="jspdf.umd.min.js"></script>
+  <script>if (!(window.jspdf && window.jspdf.jsPDF)) { var s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'; document.head.appendChild(s2); }</script>
+  <script src="capacitor.js"></script>
+  <script src="native-save.js"></script>
+  <link rel="icon" type="image/png" href="ico.png" />
+  <link rel="apple-touch-icon" href="ico.png" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="app-brand">
+      <img class="app-logo" src="ico.png" alt="JSN" onerror="this.style.display='none'" />
+      <h1>Kwitansi JSN</h1>
+    </div>
+    <span class="header-badge" id="headerCount">0 Data</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" type="button" id="tabFormBtn">Buat Kwitansi</button>
+    <button class="tab-btn" type="button" id="tabHistoryBtn">Riwayat</button>
+  </nav>
+
+  <main class="container">
+    <section id="formTab">
+      <div class="card" id="formSection">
+        <div class="section-label">Input Data Kwitansi</div>
+        <div class="row-2">
+          <div class="field">
+            <label>No. Kwitansi</label>
+            <input type="text" id="noKwitansi" placeholder="KW-001" />
+          </div>
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="tanggal" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Sudah Terima Dari</label>
+            <input type="text" id="nama" placeholder="Nama pembayar" />
+          </div>
+          <div class="field">
+            <label>No. HP</label>
+            <input type="tel" id="noHp" placeholder="0812xxxxxxxx" inputmode="tel" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Jumlah Uang (Rp)</label>
+            <input type="text" id="nominal" placeholder="Contoh: 150.000" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>Status Pembayaran</label>
+            <select id="statusBayar">
+              <option value="LUNAS">LUNAS</option>
+              <option value="DP">DP</option>
+              <option value="BELUM LUNAS">BELUM LUNAS</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2" id="dpExtraRow" style="display:none;">
+          <div class="field">
+            <label>Total Tagihan (Opsional)</label>
+            <input type="text" id="totalTagihan" placeholder="Contoh: 300.000" inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label>Ukuran Kertas PDF</label>
+            <select id="paperSize">
+              <option value="a4">A4 (Resmi)</option>
+              <option value="slip">80mm (Slip)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="paperOnlyRow">
+          <label>Ukuran Kertas PDF</label>
+          <select id="paperSizeMain">
+            <option value="a4">A4 (Resmi)</option>
+            <option value="slip">80mm (Slip)</option>
+          </select>
+        </div>
+        <div class="terbilang-box" id="terbilangPreview" style="margin-top:-6px;margin-bottom:13px;">Nol rupiah</div>
+
+        <div class="field">
+          <label>Untuk Pembayaran</label>
+          <textarea id="keterangan" rows="2" placeholder="Keterangan pembayaran..."></textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Judul / Nama Usaha</label>
+            <input type="text" id="usaha" value="JSN" />
+          </div>
+          <div class="field">
+            <label>Penerima (TTD)</label>
+            <input type="text" id="penerima" placeholder="Nama penerima" />
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" type="button" id="btnSimpan">Simpan</button>
+          <button class="btn btn-outline" type="button" id="btnBaru">Baru</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Preview Kwitansi</div>
+        <div class="theme-bar">
+          <div class="theme-pills" id="themePills">
+            <button type="button" class="theme-pill active" data-theme="teal">Teal JSN</button>
+            <button type="button" class="theme-pill" data-theme="emerald">Emerald</button>
+            <button type="button" class="theme-pill" data-theme="slate">Slate</button>
+          </div>
+          <label class="toggle-mini">
+            <input type="checkbox" id="toggleStamp" checked />
+            Stempel
+          </label>
+        </div>
+        <div class="receipt-shell">
+          <div class="receipt" id="receiptPrint">
+            <span class="corner-accent corner-tl"></span>
+            <span class="corner-accent corner-tr"></span>
+            <span class="corner-accent corner-bl"></span>
+            <span class="corner-accent corner-br"></span>
+            <div class="receipt-watermark" id="pvWatermark">JSN</div>
+
+            <div class="receipt-header">
+              <div class="brand-row">
+                <div class="brand-badge" id="pvBadge"><img src="ico.png" alt="JSN" onerror="this.parentElement.textContent='JSN'" /></div>
+                <div>
+                  <p class="receipt-title">KWITANSI</p>
+                  <div class="receipt-brand" id="pvUsaha">JSN</div>
+                </div>
+              </div>
+              <div class="receipt-meta">
+                <div class="receipt-no tabular" id="pvNo">No: KW-001</div>
+                <div><span class="status-badge status-lunas" id="pvStatus">LUNAS</span></div>
+              </div>
+            </div>
+
+            <div class="receipt-body">
+              <div class="receipt-row">
+                <div class="lbl">Sudah terima dari</div><div>:</div><div id="pvNama" style="font-weight:800;">-</div>
+              </div>
+              <div class="receipt-row">
+                <div class="lbl">No. HP</div><div>:</div><div id="pvNoHp">-</div>
+              </div>
+              <div class="receipt-row">
+                <div class="lbl">Uang sejumlah</div><div>:</div><div id="pvTerbilang" style="font-style:italic;color:#115e59;font-weight:600;">Nol rupiah</div>
+              </div>
+              <div class="receipt-row">
+                <div class="lbl">Untuk pembayaran</div><div>:</div><div id="pvKet">-</div>
+              </div>
+            </div>
+
+            <div class="receipt-summary">
+              <div class="receipt-amount-wrap">
+                <div class="receipt-amount-cap">Nominal Diterima</div>
+                <div class="receipt-amount tabular" id="pvNominal">Rp 0</div>
+              </div>
+
+              <div class="receipt-sign">
+                <div class="date-line" id="pvTanggal">-</div>
+                <div class="space"></div>
+                <div class="sign-name" id="pvPenerima">( ........................ )</div>
+              </div>
+            </div>
+
+            <div class="dp-box hidden" id="pvDpBox">
+              <span id="pvDpTotal">Total: -</span>
+              <span id="pvDpSisa" style="font-weight:800;">Sisa: -</span>
+            </div>
+            <div class="receipt-stamp stamp-lunas" id="pvStamp">LUNAS</div>
+            <div class="receipt-perforation">
+              <div class="verify-box">
+                <span class="verify-bars" id="pvBars"></span>
+                <span id="pvVerifyCode" class="tabular">VER-JSN</span>
+              </div>
+              <div class="receipt-foot-note" style="margin-top:0;padding-top:0;border-top:none;">
+                <span id="pvFootBrand">JSN</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group" id="actionButtons">
+          <button class="btn btn-primary" type="button" id="btnPDF">Simpan PDF</button>
+          <button class="btn btn-outline" type="button" id="btnJPG">Simpan JPG</button>
+        </div>
+        <div class="debug-log" id="debugLog">
+          <div class="debug-log-bar">
+            <span>Log Simpan (tahan lama)</span>
+            <button type="button" class="debug-copy-btn" id="btnCopyLog">Salin Log</button>
+          </div>
+          <div id="debugLogText"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="historyTab" class="hidden">
+      <div class="card">
+        <div class="field" style="margin-bottom:0;">
+          <label>Cari Riwayat</label>
+          <input type="text" id="searchInput" placeholder="Cari nama, no HP, no kwitansi, status..." />
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'kwitansi_jsn_data_v1';
+      const PREF_KEY = 'kwitansi_jsn_pref_v1';
+      let memoryData = [];
+      let memoryPref = { usaha: 'JSN', penerima: '' };
+
+      let toastTimer = null;
+      function appendDebugLog(msg) {
+        const box = document.getElementById('debugLog');
+        const txt = document.getElementById('debugLogText');
+        if (!box || !txt) return;
+        const ts = new Date().toTimeString().slice(0, 8);
+        txt.textContent = '[' + ts + '] ' + msg + '\n' + txt.textContent;
+        box.classList.add('show');
+      }
+      function showToast(msg, isError) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        const text = String(msg || '');
+        t.textContent = text;
+        t.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        const err = Boolean(isError) || /gagal|error|fs\b/i.test(text);
+        if (err) appendDebugLog(text);
+        toastTimer = setTimeout(() => t.classList.remove('show'), err ? 10000 : 2600);
+      }
+
+      function getData() {
+        try {
+          const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              memoryData = parsed;
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return memoryData.slice();
+      }
+
+      function setData(arr) {
+        memoryData = Array.isArray(arr) ? arr.slice() : [];
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryData));
+          }
+        } catch (e) {}
+        updateCount();
+      }
+
+      function updateCount() {
+        const el = document.getElementById('headerCount');
+        if (el) el.textContent = getData().length + ' Data';
+      }
+
+      function savePrefs() {
+        const usaha = (document.getElementById('usaha').value || 'JSN').trim();
+        const penerima = (document.getElementById('penerima').value || '').trim();
+        memoryPref = { usaha, penerima };
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(PREF_KEY, JSON.stringify(memoryPref));
+          }
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = window.localStorage ? window.localStorage.getItem(PREF_KEY) : null;
+          if (raw) memoryPref = JSON.parse(raw) || memoryPref;
+        } catch (e) {}
+        if (memoryPref.usaha) document.getElementById('usaha').value = memoryPref.usaha;
+        if (memoryPref.penerima) document.getElementById('penerima').value = memoryPref.penerima;
+      }
+
+      function parseNominal(val) {
+        const digits = String(val || '').replace(/[^0-9]/g, '');
+        if (!digits) return 0;
+        const num = Number(digits);
+        return Number.isFinite(num) ? Math.floor(num) : 0;
+      }
+
+      function formatRibuan(n) {
+        const num = parseNominal(n);
+        if (!num) return '';
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatRupiah(n) {
+        const num = parseNominal(n);
+        return 'Rp ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatTanggalID(val) {
+        if (!val) return '-';
+        const parts = String(val).split('-');
+        if (parts.length !== 3) return val;
+        const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        if (m < 0 || m > 11 || isNaN(d)) return val;
+        return d + ' ' + bulan[m] + ' ' + parts[0];
+      }
+
+      function statusClass(status) {
+        const s = String(status || 'LUNAS').toUpperCase();
+        if (s === 'DP') return 'status-dp';
+        if (s === 'BELUM LUNAS') return 'status-belum';
+        return 'status-lunas';
+      }
+
+      function terbilang(n) {
+        n = parseNominal(n);
+        const satuan = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+        function helper(x) {
+          x = Math.floor(x);
+          if (x < 12) return satuan[x];
+          if (x < 20) return helper(x - 10) + ' belas';
+          if (x < 100) return helper(Math.floor(x / 10)) + ' puluh' + (x % 10 ? ' ' + helper(x % 10) : '');
+          if (x < 200) return 'seratus' + (x - 100 ? ' ' + helper(x - 100) : '');
+          if (x < 1000) return helper(Math.floor(x / 100)) + ' ratus' + (x % 100 ? ' ' + helper(x % 100) : '');
+          if (x < 2000) return 'seribu' + (x - 1000 ? ' ' + helper(x - 1000) : '');
+          if (x < 1000000) return helper(Math.floor(x / 1000)) + ' ribu' + (x % 1000 ? ' ' + helper(x % 1000) : '');
+          if (x < 1000000000) return helper(Math.floor(x / 1000000)) + ' juta' + (x % 1000000 ? ' ' + helper(x % 1000000) : '');
+          if (x < 1000000000000) return helper(Math.floor(x / 1000000000)) + ' milyar' + (x % 1000000000 ? ' ' + helper(x % 1000000000) : '');
+          return helper(Math.floor(x / 1000000000000)) + ' triliun' + (x % 1000000000000 ? ' ' + helper(x % 1000000000000) : '');
+        }
+        if (n === 0) return 'Nol rupiah';
+        const str = helper(n).replace(/\s+/g, ' ').trim() + ' rupiah';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function nextNoKwitansi() {
+        const now = new Date();
+        const ym = String(now.getFullYear()) + String(now.getMonth() + 1).padStart(2, '0');
+        const count = getData().length + 1;
+        return 'KW-' + ym + '-' + String(count).padStart(3, '0');
+      }
+
+      function makeBadgeText(usaha) {
+        const words = String(usaha || 'JSN').trim().split(/\s+/).filter(Boolean);
+        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[0] || 'JSN').slice(0, 3).toUpperCase();
+      }
+
+      function updatePreview() {
+        const no = (document.getElementById('noKwitansi').value || '').trim() || '-';
+        const tgl = document.getElementById('tanggal').value;
+        const nama = (document.getElementById('nama').value || '').trim() || '-';
+        const noHp = (document.getElementById('noHp').value || '').trim() || '-';
+        const status = (document.getElementById('statusBayar').value || 'LUNAS').toUpperCase();
+        const nom = parseNominal(document.getElementById('nominal').value);
+        const ket = (document.getElementById('keterangan').value || '').trim() || '-';
+        const usaha = (document.getElementById('usaha').value || 'JSN').trim() || 'JSN';
+        const penerima = (document.getElementById('penerima').value || '').trim();
+
+        const terb = terbilang(nom);
+        const badge = makeBadgeText(usaha);
+        document.getElementById('terbilangPreview').textContent = terb;
+        const badgeEl = document.getElementById('pvBadge');
+        if (usaha.toUpperCase() === 'JSN') {
+          badgeEl.innerHTML = '<img src="ico.png" alt="JSN" onerror="this.parentElement.textContent=\'' + badge + '\'" />';
+        } else {
+          badgeEl.textContent = badge;
+        }
+        document.getElementById('pvWatermark').textContent = badge;
+        document.getElementById('pvFootBrand').textContent = usaha;
+        document.getElementById('pvNo').textContent = 'No: ' + no;
+        document.getElementById('pvUsaha').textContent = usaha;
+        document.getElementById('pvNama').textContent = nama;
+        document.getElementById('pvNoHp').textContent = noHp;
+        document.getElementById('pvTerbilang').textContent = terb;
+        document.getElementById('pvKet').textContent = ket;
+        document.getElementById('pvNominal').textContent = formatRupiah(nom);
+        document.getElementById('pvTanggal').textContent = formatTanggalID(tgl);
+        document.getElementById('pvPenerima').textContent = penerima ? penerima : '( ........................ )';
+
+        const pvStatus = document.getElementById('pvStatus');
+        pvStatus.textContent = status;
+        pvStatus.className = 'status-badge ' + statusClass(status);
+
+        // DP / Sisa Tagihan
+        const dpExtraRow = document.getElementById('dpExtraRow');
+        const paperOnlyRow = document.getElementById('paperOnlyRow');
+        const dpBox = document.getElementById('pvDpBox');
+        const totalTagihan = parseNominal(document.getElementById('totalTagihan').value);
+        if (status === 'DP') {
+          dpExtraRow.style.display = 'grid';
+          paperOnlyRow.style.display = 'none';
+          if (totalTagihan > 0) {
+            const sisa = Math.max(0, totalTagihan - nom);
+            dpBox.classList.remove('hidden');
+            document.getElementById('pvDpTotal').textContent = 'Total: ' + formatRupiah(totalTagihan);
+            document.getElementById('pvDpSisa').textContent = 'Sisa: ' + formatRupiah(sisa);
+          } else {
+            dpBox.classList.add('hidden');
+          }
+        } else {
+          dpExtraRow.style.display = 'none';
+          paperOnlyRow.style.display = 'block';
+          dpBox.classList.add('hidden');
+        }
+
+        // Stempel dinamis
+        const stamp = document.getElementById('pvStamp');
+        const showStamp = document.getElementById('toggleStamp').checked;
+        stamp.textContent = status;
+        stamp.className = 'receipt-stamp ' + (status === 'DP' ? 'stamp-dp' : status === 'BELUM LUNAS' ? 'stamp-belum' : 'stamp-lunas');
+        stamp.classList.toggle('hidden', !showStamp);
+
+        // Kode verifikasi lokal + bars
+        const seed = (no + '|' + tgl + '|' + nom).split('').reduce((a, c) => ((a << 5) - a) + c.charCodeAt(0), 0);
+        const code = 'JSN-' + Math.abs(seed).toString(36).toUpperCase().slice(0, 6);
+        document.getElementById('pvVerifyCode').textContent = code;
+        const barsEl = document.getElementById('pvBars');
+        const heights = [7, 14, 9, 16, 6, 13, 10, 15, 8, 12];
+        barsEl.innerHTML = heights.map((h, i) => {
+          const hh = Math.max(5, ((h + Math.abs(seed >> i)) % 12) + 5);
+          return '<i style="height:' + hh + 'px;"></i>';
+        }).join('');
+      }
+
+      function onNominalInput() {
+        const el = document.getElementById('nominal');
+        const digits = el.value.replace(/[^0-9]/g, '');
+        el.value = digits ? formatRibuan(digits) : '';
+        updatePreview();
+      }
+
+      function escapePdfText(s) {
+        return String(s || '')
+          .replace(/[^\x20-\x7E]/g, ' ')
+          .replace(/\\/g, '\\\\')
+          .replace(/\(/g, '\\(')
+          .replace(/\)/g, '\\)');
+      }
+
+      function wrapLines(text, maxChars) {
+        const words = String(text || '-').split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          if ((cur + ' ' + w).trim().length <= maxChars) {
+            cur = (cur + ' ' + w).trim();
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : ['-'];
+      }
+
+      function toLatin1Base64(str) {
+        let bin = '';
+        for (let i = 0; i < str.length; i++) {
+          bin += String.fromCharCode(str.charCodeAt(i) & 0xff);
+        }
+        return btoa(bin);
+      }
+
+      async function saveCapacitorFile(filename, mimeType, base64, blob) {
+        const nativeSave = window.KwitansiNativeSave;
+        const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        if (!isNative) return { saved: false, reason: 'not-native' };
+        if (!nativeSave || typeof nativeSave.save !== 'function') {
+          return { saved: false, reason: 'Modul penyimpanan Android belum termuat' };
+        }
+        try {
+          return await nativeSave.save(filename, mimeType, base64);
+        } catch (e) {
+          const message = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e);
+          return { saved: false, reason: message };
+        }
+      }
+
+      async function simpanPDF() {
+        const no = ((document.getElementById('noKwitansi').value || '').trim() || 'KW-JSN').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const filename = 'Kwitansi_JSN_' + no + '.pdf';
+        const el = document.getElementById('receiptPrint');
+        if (!el) {
+          showToast('Preview kwitansi tidak ditemukan');
+          return;
+        }
+
+        const html2canvasFn = window.html2canvas;
+        const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
+
+        if (typeof html2canvasFn !== 'function' || !jsPDFCtor) {
+          showToast('Library PDF belum termuat (cek koneksi internet)');
+          return;
+        }
+
+        try {
+          showToast('Membuat file PDF...');
+          const canvas = await html2canvasFn(el, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff'
+          });
+
+          const imgData = canvas.toDataURL('image/png', 1.0);
+          const isDp = (document.getElementById('statusBayar').value || 'LUNAS').toUpperCase() === 'DP';
+          const paperVal = isDp
+            ? document.getElementById('paperSize').value
+            : document.getElementById('paperSizeMain').value;
+          const pdf = paperVal === 'slip'
+            ? new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: [80, Math.max(120, (canvas.height * 72) / canvas.width + 12)] })
+            : new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const margin = 12;
+          const maxW = pageW - margin * 2;
+          const maxH = pageH - margin * 2;
+
+          let imgW = maxW;
+          let imgH = (canvas.height * imgW) / canvas.width;
+          if (imgH > maxH) {
+            imgH = maxH;
+            imgW = (canvas.width * imgH) / canvas.height;
+          }
+
+          const x = (pageW - imgW) / 2;
+          const y = margin;
+          pdf.addImage(imgData, 'PNG', x, y, imgW, imgH, undefined, 'FAST');
+
+          const dataUri = pdf.output('datauristring');
+          const base64 = dataUri.split(',')[1] || '';
+
+          const blob = pdf.output('blob');
+          const capRes = await saveCapacitorFile(filename, 'application/pdf', base64, blob);
+          if (capRes.saved) {
+            showToast('PDF tersimpan: ' + capRes.location);
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          if (capRes.reason && capRes.reason !== 'not-native') {
+            showToast('FS gagal (' + capRes.reason + '), coba download WebView');
+          } else {
+            showToast('File ' + filename + ' terunduh');
+          }
+        } catch (e) {
+          const msg = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e || 'error');
+          showToast('Gagal membuat PDF: ' + msg);
+        }
+      }
+
+      async function simpanJPG() {
+        const no = ((document.getElementById('noKwitansi').value || '').trim() || 'KW-JSN').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const filename = 'Kwitansi_JSN_' + no + '.jpg';
+        const el = document.getElementById('receiptPrint');
+        if (!el) {
+          showToast('Preview kwitansi tidak ditemukan');
+          return;
+        }
+        const html2canvasFn = window.html2canvas;
+        if (typeof html2canvasFn !== 'function') {
+          showToast('Library gambar belum termuat (cek koneksi internet)');
+          return;
+        }
+        try {
+          showToast('Membuat file JPG...');
+          const canvas = await html2canvasFn(el, {
+            scale: 1.75,
+            useCORS: true,
+            backgroundColor: '#ffffff'
+          });
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+          const base64 = dataUrl.split(',')[1] || '';
+
+          const res = await fetch(dataUrl);
+          const blob = await res.blob();
+          const capRes = await saveCapacitorFile(filename, 'image/jpeg', base64, blob);
+          if (capRes.saved) {
+            showToast('JPG tersimpan: ' + capRes.location);
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          if (capRes.reason && capRes.reason !== 'not-native') {
+            showToast('FS gagal (' + capRes.reason + '), coba download WebView');
+          } else {
+            showToast('File ' + filename + ' terunduh');
+          }
+        } catch (e) {
+          const msg = (e && (e.message || e.errorMessage)) ? (e.message || e.errorMessage) : String(e || 'error');
+          showToast('Gagal membuat JPG: ' + msg);
+        }
+      }
+
+      async function jpgFromHistory(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, { bump: false, shiftMonth: false, switchToForm: true, notify: false });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise(r => setTimeout(r, 180));
+        await simpanJPG();
+      }
+
+      function simpanKwitansi() {
+        const nama = (document.getElementById('nama').value || '').trim();
+        const nominal = parseNominal(document.getElementById('nominal').value);
+        if (!nama || nominal <= 0) {
+          showToast('Isi nama dan nominal terlebih dahulu!');
+          return;
+        }
+        const item = {
+          id: Date.now(),
+          no: (document.getElementById('noKwitansi').value || '').trim() || nextNoKwitansi(),
+          tanggal: document.getElementById('tanggal').value,
+          nama: nama,
+          noHp: (document.getElementById('noHp').value || '').trim(),
+          status: (document.getElementById('statusBayar').value || 'LUNAS').toUpperCase(),
+          nominal: nominal,
+          keterangan: (document.getElementById('keterangan').value || '').trim() || '-',
+          usaha: (document.getElementById('usaha').value || 'JSN').trim() || 'JSN',
+          penerima: (document.getElementById('penerima').value || '').trim() || ''
+        };
+        const arr = getData();
+        arr.unshift(item);
+        setData(arr);
+        savePrefs();
+        showToast('Kwitansi tersimpan!');
+      }
+
+      function resetForm() {
+        document.getElementById('noKwitansi').value = nextNoKwitansi();
+        document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+        document.getElementById('nama').value = '';
+        document.getElementById('noHp').value = '';
+        document.getElementById('statusBayar').value = 'LUNAS';
+        document.getElementById('nominal').value = '';
+        document.getElementById('keterangan').value = '';
+        updatePreview();
+      }
+
+      function switchTab(tab) {
+        document.getElementById('formTab').classList.toggle('hidden', tab !== 'form');
+        document.getElementById('historyTab').classList.toggle('hidden', tab !== 'history');
+        document.getElementById('tabFormBtn').classList.toggle('active', tab === 'form');
+        document.getElementById('tabHistoryBtn').classList.toggle('active', tab === 'history');
+        if (tab === 'history') renderHistory();
+      }
+
+      function renderHistory() {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+        const arr = getData().filter(item =>
+          !q ||
+          String(item.nama || '').toLowerCase().includes(q) ||
+          String(item.noHp || '').toLowerCase().includes(q) ||
+          String(item.no || '').toLowerCase().includes(q) ||
+          String(item.status || '').toLowerCase().includes(q) ||
+          String(item.keterangan || '').toLowerCase().includes(q)
+        );
+        const list = document.getElementById('historyList');
+        if (arr.length === 0) {
+          list.innerHTML = '<div class="card" style="text-align:center;color:#64748b;font-size:14px;">Belum ada data riwayat.</div>';
+          return;
+        }
+        list.innerHTML = arr.map(item => {
+          const st = (item.status || 'LUNAS').toUpperCase();
+          return `
+          <div class="history-item">
+            <div class="history-top">
+              <span class="history-no">${item.no}</span>
+              <span class="history-date">${formatTanggalID(item.tanggal)}</span>
+            </div>
+            <div class="history-name">
+              <span>${item.nama}</span>
+              <span class="status-badge ${statusClass(st)}" style="margin-top:0;">${st}</span>
+            </div>
+            ${item.noHp ? `<div class="history-hp">HP: ${item.noHp}</div>` : ''}
+            <div class="history-desc">${item.keterangan}</div>
+            <div class="history-bottom">
+              <span class="history-nom">${formatRupiah(item.nominal)}</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-pdf-sm" type="button" data-action="pdf" data-id="${item.id}">PDF</button>
+                <button class="btn btn-outline" type="button" data-action="jpg" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">JPG</button>
+                <button class="btn btn-outline" type="button" data-action="edit" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">Edit</button>
+                <button class="btn btn-outline" type="button" data-action="load" data-id="${item.id}" style="padding:6px 10px;font-size:12px;width:auto;">Bln+1</button>
+                <button class="btn btn-danger" type="button" data-action="delete" data-id="${item.id}">Hapus</button>
+              </div>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+
+      function shiftMonthISO(dateStr, deltaMonths) {
+        const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return new Date().toISOString().split('T')[0];
+        let y = parseInt(m[1], 10);
+        let mo = parseInt(m[2], 10) - 1 + deltaMonths;
+        const d = parseInt(m[3], 10);
+        const dt = new Date(y, mo, 1);
+        const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+        dt.setDate(Math.min(d, lastDay));
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return yy + '-' + mm + '-' + dd;
+      }
+
+      function bumpNoKwitansi(no) {
+        const raw = String(no || '').trim();
+        if (!raw) return nextNoKwitansi();
+        const match = raw.match(/^(.*?)(\d+)$/);
+        if (!match) return raw + '-2';
+        const prefix = match[1];
+        const numStr = match[2];
+        const nextNum = String(parseInt(numStr, 10) + 1).padStart(numStr.length, '0');
+        return prefix + nextNum;
+      }
+
+      async function pdfFromHistory(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, { bump: false, shiftMonth: false, switchToForm: true, notify: false });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+        await new Promise(r => setTimeout(r, 180));
+        await simpanPDF();
+      }
+
+      function applyItemToForm(item, opts) {
+        const o = opts || {};
+        document.getElementById('noKwitansi').value = o.bump ? bumpNoKwitansi(item.no) : (item.no || '');
+        document.getElementById('tanggal').value = o.shiftMonth ? shiftMonthISO(item.tanggal, 1) : (item.tanggal || '');
+        document.getElementById('nama').value = item.nama || '';
+        document.getElementById('noHp').value = item.noHp || '';
+        document.getElementById('statusBayar').value = (item.status || 'LUNAS').toUpperCase();
+        document.getElementById('nominal').value = formatRibuan(item.nominal);
+        document.getElementById('keterangan').value = item.keterangan || '';
+        document.getElementById('usaha').value = item.usaha || 'JSN';
+        document.getElementById('penerima').value = item.penerima || '';
+        updatePreview();
+        if (o.switchToForm) {
+          switchTab('form');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (o.notify) {
+          showToast(o.notify);
+        }
+      }
+
+      function loadItem(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, {
+          bump: true,
+          shiftMonth: true,
+          switchToForm: true,
+          notify: 'Dimuat untuk bulan berikutnya (cek no & tanggal)'
+        });
+      }
+
+      function editItem(id) {
+        const item = getData().find(x => String(x.id) === String(id));
+        if (!item) return;
+        applyItemToForm(item, {
+          bump: false,
+          shiftMonth: false,
+          switchToForm: true,
+          notify: 'Data dimuat ke form untuk diedit'
+        });
+      }
+
+      function deleteItem(id) {
+        setData(getData().filter(x => String(x.id) !== String(id)));
+        renderHistory();
+        showToast('Data dihapus');
+      }
+
+      document.getElementById('tabFormBtn').addEventListener('click', () => switchTab('form'));
+      document.getElementById('tabHistoryBtn').addEventListener('click', () => switchTab('history'));
+      document.getElementById('btnSimpan').addEventListener('click', simpanKwitansi);
+      document.getElementById('btnBaru').addEventListener('click', resetForm);
+      document.getElementById('btnPDF').addEventListener('click', simpanPDF);
+      document.getElementById('btnJPG').addEventListener('click', simpanJPG);
+      const copyBtn = document.getElementById('btnCopyLog');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          const txt = (document.getElementById('debugLogText') && document.getElementById('debugLogText').textContent) || '';
+          if (!txt) return;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(txt);
+              showToast('Log disalin');
+              return;
+            }
+          } catch (e) {}
+          showToast('Tahan teks log untuk menyalin manual');
+        });
+      }
+      document.getElementById('searchInput').addEventListener('input', renderHistory);
+
+      document.getElementById('nominal').addEventListener('input', onNominalInput);
+      document.getElementById('nominal').addEventListener('keyup', onNominalInput);
+
+      ['noKwitansi', 'tanggal', 'nama', 'noHp', 'statusBayar', 'keterangan'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+        el.addEventListener('keyup', updatePreview);
+      });
+      ['usaha', 'penerima'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => { savePrefs(); updatePreview(); });
+        el.addEventListener('change', () => { savePrefs(); updatePreview(); });
+      });
+
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-id');
+        const act = btn.getAttribute('data-action');
+        if (act === 'pdf') pdfFromHistory(id);
+        if (act === 'jpg') jpgFromHistory(id);
+        if (act === 'edit') editItem(id);
+        if (act === 'load') loadItem(id);
+        if (act === 'delete') deleteItem(id);
+      });
+
+      // Event tema & stempel & total tagihan
+      document.getElementById('themePills').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-theme]');
+        if (!btn) return;
+        const theme = btn.getAttribute('data-theme');
+        document.body.setAttribute('data-theme', theme);
+        document.querySelectorAll('#themePills .theme-pill').forEach(p => p.classList.toggle('active', p === btn));
+        try { localStorage.setItem('kwitansi_jsn_theme', theme); } catch (err) {}
+      });
+      try {
+        const savedTheme = localStorage.getItem('kwitansi_jsn_theme');
+        if (savedTheme) {
+          document.body.setAttribute('data-theme', savedTheme);
+          document.querySelectorAll('#themePills .theme-pill').forEach(p => p.classList.toggle('active', p.getAttribute('data-theme') === savedTheme));
+        }
+      } catch (err) {}
+
+      document.getElementById('toggleStamp').addEventListener('change', updatePreview);
+      const totalEl = document.getElementById('totalTagihan');
+      totalEl.addEventListener('input', () => {
+        const d = totalEl.value.replace(/[^0-9]/g, '');
+        totalEl.value = d ? formatRibuan(d) : '';
+        updatePreview();
+      });
+      document.getElementById('paperSize').addEventListener('change', () => {
+        document.getElementById('paperSizeMain').value = document.getElementById('paperSize').value;
+      });
+      document.getElementById('paperSizeMain').addEventListener('change', () => {
+        document.getElementById('paperSize').value = document.getElementById('paperSizeMain').value;
+      });
+
+      loadPrefs();
+      updateCount();
+      resetForm();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "com.jsn.kwitansi",
+  "appName": "Kwitansi JSN",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
