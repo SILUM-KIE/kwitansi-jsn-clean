@@ -43,11 +43,46 @@ jobs:
       - name: Add Android platform, apply icon & sync
         run: |
           npx cap add android
-          python3 - <<'PY'
+          if [ -f www/ico.png ]; then
+            if python3 -c "import PIL" 2>/dev/null; then
+              python3 - <<'PY'
           from PIL import Image
           import os
           src = 'www/ico.png'
-          if os.path.exists(src):
+          im = Image.open(src).convert('RGBA')
+          sizes = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          res_root = 'android/app/src/main/res'
+          for folder, sz in sizes.items():
+              d = os.path.join(res_root, folder)
+              os.makedirs(d, exist_ok=True)
+              resized = im.resize((sz, sz), Image.Resampling.LANCZOS)
+              for fname in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
+                  resized.save(os.path.join(d, fname), 'PNG')
+          print('Updated Android mipmap icons from www/ico.png')
+          PY
+            elif command -v convert >/dev/null 2>&1; then
+              for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+                dir="${pair%%:*}"
+                sz="${pair##*:}"
+                mkdir -p "android/app/src/main/res/$dir"
+                for fname in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do
+                  convert www/ico.png -resize "${sz}x${sz}!" "android/app/src/main/res/$dir/$fname"
+                done
+              done
+              echo "Updated Android mipmap icons via ImageMagick"
+            else
+              python3 -m pip install --quiet --break-system-packages pillow || true
+              python3 - <<'PY' || echo "Skip icon resize, fallback to default Capacitor icon"
+          try:
+              from PIL import Image
+              import os
+              src = 'www/ico.png'
               im = Image.open(src).convert('RGBA')
               sizes = {
                   'mipmap-mdpi': 48,
@@ -64,7 +99,11 @@ jobs:
                   for fname in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png'):
                       resized.save(os.path.join(d, fname), 'PNG')
               print('Updated Android mipmap icons from www/ico.png')
+          except Exception as e:
+              print('Icon resize failed:', e)
           PY
+            fi
+          fi
           npx cap sync android
 
       - name: Build Debug APK
